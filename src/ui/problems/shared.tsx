@@ -1,11 +1,12 @@
 import type { ComponentChildren } from 'preact';
 import { SOURCES, type SourceId } from '../../app/sources';
+import { tr } from '../../i18n';
 import { phaseCss } from '../../statespace/phase';
 
 export const GOLD = 'var(--gold-chart)';
 export const BLUE = 'var(--blue-chart)';
 
-export function Honest({ title = 'Yang disederhanakan di sini', children }: { title?: string; children: ComponentChildren }) {
+export function Honest({ title = tr('What is simplified here', 'Yang disederhanakan di sini'), children }: { title?: string; children: ComponentChildren }) {
   return (
     <div class="honest">
       <h3>{title}</h3>
@@ -17,7 +18,7 @@ export function Honest({ title = 'Yang disederhanakan di sini', children }: { ti
 export function Cites({ ids }: { ids: readonly SourceId[] }) {
   return (
     <p class="sources">
-      Sumber: {ids.map((id, i) => <span key={id}>{i > 0 && '; '}<a href={SOURCES[id].url} target="_blank" rel="noreferrer">{SOURCES[id].title}</a></span>)}
+      {tr('Sources', 'Sumber')}: {ids.map((id, i) => <span key={id}>{i > 0 && '; '}<a href={SOURCES[id].url} target="_blank" rel="noreferrer">{SOURCES[id].title()}</a></span>)}
     </p>
   );
 }

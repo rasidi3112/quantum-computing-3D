@@ -3,6 +3,7 @@ import { length } from '../app/format';
 import { level, logSpan } from '../app/store';
 import { panelRef } from '../app/panels';
 import { LEVEL_NAMES } from '../content/levels';
+import { tr } from '../i18n';
 import { LEVEL_ORDER, LEVEL_SPAN, SCALE_KEYS } from '../world/scales';
 
 const TOP = Math.max(...SCALE_KEYS.map((k) => k.logSpan));
@@ -32,7 +33,7 @@ export function Ruler({ runtime }: { runtime: Runtime }) {
         class="axis"
         role="slider"
         tabIndex={0}
-        aria-label="Bidang pandang"
+        aria-label={tr('Field of view', 'Bidang pandang')}
         aria-orientation="vertical"
         aria-valuemin={BOTTOM}
         aria-valuemax={TOP}
@@ -54,7 +55,7 @@ export function Ruler({ runtime }: { runtime: Runtime }) {
       />
       {LEVEL_ORDER.map((id) => (
         <button key={id} type="button" class="stop" aria-current={level.value === id ? 'step' : undefined} style={{ top: `${place(Math.log10(LEVEL_SPAN[id]))}%` }} onClick={() => runtime.goTo(id)}>
-          {LEVEL_NAMES[id]}
+          {LEVEL_NAMES[id]()}
         </button>
       ))}
       <div class="handle" style={{ top: `${place(logSpan.value)}%` }}>

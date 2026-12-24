@@ -1,5 +1,6 @@
 import { computed, signal } from '@preact/signals';
 import { decimal } from '../app/format';
+import { tr } from '../i18n';
 import { transmonLevels } from '../quantum/transmon';
 import { Slider } from './controls';
 
@@ -15,6 +16,7 @@ const PAD = 10;
 export function LevelTuner() {
   const ej = josephson.value;
   const { levels, ground, frequency, anharmonicity } = result.value;
+  const difference = decimal(Math.abs(anharmonicity) * 1000, 0);
   const top = 2 * ej * 1.04;
   const x = (phi: number): number => W / 2 + (phi / Math.PI) * (W / 2 - 46);
   const y = (energy: number): number => H - PAD - (energy / top) * (H - 2 * PAD);
@@ -25,8 +27,8 @@ export function LevelTuner() {
   const bound = levels.map((level, k) => ({ k, energy: ground + level })).filter(({ energy }) => energy < 2 * ej);
   return (
     <section class="stack">
-      <h3>Setel qubitnya sendiri</h3>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Sumur energi dengan tingkat 0 ke 1 berjarak ${decimal(frequency, 2)} gigahertz`} style={{ width: '100%', display: 'block' }}>
+      <h3>{tr('Tune the qubit yourself', 'Setel qubitnya sendiri')}</h3>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr(`Energy well with levels 0 and 1 spaced ${decimal(frequency, 2)} gigahertz apart`, `Sumur energi dengan tingkat 0 ke 1 berjarak ${decimal(frequency, 2)} gigahertz`)} style={{ width: '100%', display: 'block' }}>
         <polyline points={well} fill="none" stroke="#66727a" stroke-width="2" stroke-linejoin="round" />
         {bound.map(({ k, energy }) => {
           const reach = Math.acos(Math.max(-1, 1 - energy / ej));
@@ -39,11 +41,11 @@ export function LevelTuner() {
           );
         })}
       </svg>
-      <Slider label="Kekuatan sambungan" value={ej} min={5} max={30} step={0.1} shown={`${decimal(ej, 1)} GHz`} onInput={(v) => { josephson.value = v; }} />
-      <Slider label="Energi muatan (bantalan kecil = besar)" value={charging.value} min={0.1} max={0.6} step={0.005} shown={`${decimal(charging.value, 2)} GHz`} onInput={(v) => { charging.value = v; }} />
+      <Slider label={tr('Junction strength', 'Kekuatan sambungan')} value={ej} min={5} max={30} step={0.1} shown={`${decimal(ej, 1)} GHz`} onInput={(v) => { josephson.value = v; }} />
+      <Slider label={tr('Charging energy (small pads = large)', 'Energi muatan (bantalan kecil = besar)')} value={charging.value} min={0.1} max={0.6} step={0.005} shown={`${decimal(charging.value, 2)} GHz`} onInput={(v) => { charging.value = v; }} />
       <dl class="facts">
-        <div><dt>{decimal(frequency, 2)} GHz</dt><dd>jarak 0 ke 1, frekuensi pulsa untuk qubit ini</dd></div>
-        <div><dt>{decimal(frequency + anharmonicity, 2)} GHz</dt><dd>jarak 1 ke 2; bedanya {decimal(Math.abs(anharmonicity) * 1000, 0)} MHz. Makin mirip kedua jarak ini, makin mudah pulsa bocor ke tingkat 2</dd></div>
+        <div><dt>{decimal(frequency, 2)} GHz</dt><dd>{tr('gap from 0 to 1, the pulse frequency for this qubit', 'jarak 0 ke 1, frekuensi pulsa untuk qubit ini')}</dd></div>
+        <div><dt>{decimal(frequency + anharmonicity, 2)} GHz</dt><dd>{tr(`gap from 1 to 2, a difference of ${difference} MHz. The closer these two gaps are, the more easily a pulse leaks into level 2`, `jarak 1 ke 2; bedanya ${difference} MHz. Makin mirip kedua jarak ini, makin mudah pulsa bocor ke tingkat 2`)}</dd></div>
       </dl>
     </section>
   );

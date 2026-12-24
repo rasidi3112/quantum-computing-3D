@@ -2,6 +2,7 @@ import { effect, untracked } from '@preact/signals';
 import { Vector2, Vector3 } from 'three';
 import type { Stage, Viewport } from '../engine/viewer';
 import { Viewer } from '../engine/viewer';
+import { language } from '../i18n';
 import { basics } from '../problems/basics';
 import { builder } from '../problems/builder';
 import { correction } from '../problems/correction';
@@ -70,6 +71,7 @@ export class Runtime {
     effect(() => {
       void labelsOn.value;
       void narrow.value;
+      void language.value;
       this.viewer.invalidate();
     });
     let previous: Stage | null = null;
@@ -153,7 +155,7 @@ export class Runtime {
         .filter((l) => !(l.inside && this.hardware.covered) && controls.span >= l.range[0] && controls.span <= l.range[1] && (!narrow.value || l.essential))
         .map((l) => {
           const p = this.hardware.project(l.point(right), viewport);
-          return { id: l.id, text: l.text, detail: narrow.value ? undefined : l.detail, x: p.x, y: p.y, visible: p.z < 1, side: l.side };
+          return { id: l.id, text: l.text(), detail: narrow.value ? undefined : l.detail?.(), x: p.x, y: p.y, visible: p.z < 1, side: l.side };
         });
       this.labels.drawCallouts(items, viewport, insets);
       return;

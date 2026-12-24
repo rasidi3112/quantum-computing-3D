@@ -5,6 +5,7 @@ import type { Look } from '../engine/pipeline';
 import { ScaleCamera } from '../engine/scaleCamera';
 import { createStudioEnvironment, KeyLight } from '../engine/studio';
 import type { Activity, Stage, Viewport } from '../engine/viewer';
+import { tr } from '../i18n';
 import { BarrierAtoms } from './atoms';
 import { buildChip } from './chip';
 import { CooperWave } from './cooperWave';
@@ -90,24 +91,24 @@ export class HardwareStage implements Stage {
     const paths: SignalPath[] = [];
     const wrap = (...objects: Group['children']): Group => new Group().add(...objects);
     const steps: [string, () => Layer][] = [
-      ['Merakit kriostat', () => ({ group: buildCryostat(materials, paths), unit: 1, from: 0.05, to: Infinity })],
-      ['Memasang kemasan chip', () => ({ group: buildSampleStage(materials, paths), unit: 1, from: 0.0022, to: Infinity })],
-      ['Menarik jalur sinyal', () => {
+      [tr('Assembling the cryostat', 'Merakit kriostat'), () => ({ group: buildCryostat(materials, paths), unit: 1, from: 0.05, to: Infinity })],
+      [tr('Mounting the chip package', 'Memasang kemasan chip'), () => ({ group: buildSampleStage(materials, paths), unit: 1, from: 0.0022, to: Infinity })],
+      [tr('Routing the signal lines', 'Menarik jalur sinyal'), () => {
         this.signals = new SignalOverlay(paths);
         return { group: wrap(this.signals.cables), unit: 1, from: 0.03, to: Infinity };
       }],
-      ['Mencetak chip 16 qubit', () => ({ group: buildChip(film).add(this.signals!.resonators), unit: 1e-3, from: 4e-5, to: 0.6 })],
-      ['Membuat transmon', () => ({ group: buildTransmon(film), unit: 1e-6, from: 5e-7, to: 0.05 })],
-      ['Menumbuhkan sambungan Josephson', () => ({ group: buildJunction(film), unit: 1e-6, from: 2.6e-8, to: 6e-4 })],
-      ['Menyusun atom', () => {
+      [tr('Printing the 16-qubit chip', 'Mencetak chip 16 qubit'), () => ({ group: buildChip(film).add(this.signals!.resonators), unit: 1e-3, from: 4e-5, to: 0.6 })],
+      [tr('Making the transmon', 'Membuat transmon'), () => ({ group: buildTransmon(film), unit: 1e-6, from: 5e-7, to: 0.05 })],
+      [tr('Growing the Josephson junction', 'Menumbuhkan sambungan Josephson'), () => ({ group: buildJunction(film), unit: 1e-6, from: 2.6e-8, to: 6e-4 })],
+      [tr('Placing the atoms', 'Menyusun atom'), () => {
         this.atoms = new BarrierAtoms(KEY_DIRECTION, RIM_DIRECTION);
         return { group: wrap(this.atoms.mesh, this.wave.mesh), unit: 1e-9, from: 0, to: 1.6e-7 };
       }],
-      ['Menyiapkan pelindung', () => {
+      [tr('Preparing the shields', 'Menyiapkan pelindung'), () => {
         this.shields = new Shields(materials);
         return { group: wrap(this.shields.group), unit: 1, from: 0.4, to: Infinity };
       }],
-      ['Menata laboratorium', () => ({ group: buildLab(materials), unit: 1, from: 0.22, to: Infinity })],
+      [tr('Setting up the lab', 'Menata laboratorium'), () => ({ group: buildLab(materials), unit: 1, from: 0.22, to: Infinity })],
     ];
     for (const [i, [label, build]] of steps.entries()) {
       await report(i, steps.length, label);
@@ -115,7 +116,7 @@ export class HardwareStage implements Stage {
       this.layers.push(layer);
       this.scene.add(layer.group);
     }
-    await report(steps.length, steps.length, 'Siap');
+    await report(steps.length, steps.length, tr('Ready', 'Siap'));
   }
 
   update(dt: number, viewport: Viewport): Activity {

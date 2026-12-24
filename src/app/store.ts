@@ -1,4 +1,5 @@
 import { signal } from '@preact/signals';
+import { tr } from '../i18n';
 import type { LevelId } from '../world/scales';
 
 export type View = 'mesin' | 'masalah' | 'rakit';
@@ -22,7 +23,7 @@ export const factsOpen = signal(false);
 /** Panel bawah di layar sempit: ringkas atau terbuka. */
 export const sheetOpen = signal(false);
 
-export const loading = signal<{ done: number; total: number; label: string } | null>({ done: 0, total: 1, label: 'Menyiapkan' });
+export const loading = signal<{ done: number; total: number; label: string } | null>({ done: 0, total: 1, label: tr('Getting ready', 'Menyiapkan') });
 export const failure = signal<string | null>(null);
 
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
