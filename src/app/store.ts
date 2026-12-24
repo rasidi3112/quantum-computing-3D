@@ -20,6 +20,8 @@ export const waveOn = signal(false);
 export const phaseDifference = signal(Math.PI / 2);
 
 export const factsOpen = signal(false);
+/** Layar penuh tanpa panel dan label. */
+export const clean = signal(false);
 /** Panel bawah di layar sempit: ringkas atau terbuka. */
 export const sheetOpen = signal(false);
 

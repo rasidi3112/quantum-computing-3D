@@ -17,7 +17,7 @@ import { HARDWARE_LABELS } from '../world/labels';
 import { LEVEL_ORDER, LEVEL_SPAN, nearestLevel, type LevelId } from '../world/scales';
 import { LabelLayer, type ScreenLabel } from './labelLayer';
 import {
-  factsOpen, labelsOn, level, loading, logSpan, metersPerPixel, narrow, phaseDifference, problem, reducedMotion, shieldsOn, signalsOn, view, waveOn,
+  clean, factsOpen, labelsOn, level, loading, logSpan, metersPerPixel, narrow, phaseDifference, problem, reducedMotion, shieldsOn, signalsOn, view, waveOn,
   type ProblemId,
 } from './store';
 
@@ -72,6 +72,7 @@ export class Runtime {
       void labelsOn.value;
       void narrow.value;
       void language.value;
+      void clean.value;
       this.viewer.invalidate();
     });
     let previous: Stage | null = null;
@@ -146,7 +147,7 @@ export class Runtime {
       logSpan.value = controls.logSpan;
       level.value = nearestLevel(controls.logSpan);
       metersPerPixel.value = controls.span / Math.min(viewport.freeHeight, viewport.freeWidth * 1.12);
-      if (!labelsOn.value || factsOpen.value) {
+      if (!labelsOn.value || clean.value || factsOpen.value) {
         this.labels.clear();
         return;
       }
@@ -160,7 +161,7 @@ export class Runtime {
       this.labels.drawCallouts(items, viewport, insets);
       return;
     }
-    if (!labelsOn.value || !this.active || factsOpen.value) {
+    if (!labelsOn.value || clean.value || !this.active || factsOpen.value) {
       this.labels.clear();
       return;
     }

@@ -48,7 +48,9 @@ a:hover { text-decoration-color: var(--ink); }
 /* Label 3D */
 /* Peredup lembut di belakang penggaris dan bilah atas supaya teks tetap terbaca */
 #stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to right, rgb(6 8 10 / 0.72), transparent 250px), linear-gradient(to bottom, rgb(6 8 10 / 0.5), transparent 110px); opacity: var(--scrim, 0); transition: opacity 0.4s ease; }
-#app[data-view='mesin'] #stage { --scrim: 1; }
+#app[data-view='mesin']:not([data-clean]) #stage { --scrim: 1; }
+#app[data-clean='idle'] #scene { cursor: none; }
+#app[data-clean] #scene:focus-visible { outline: none; }
 #labels { z-index: 1; position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 #labels svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 #labels polyline { fill: none; stroke: rgb(238 234 225 / 0.42); stroke-width: 1; }
@@ -79,6 +81,11 @@ a:hover { text-decoration-color: var(--ink); }
 .languages button { min-width: 36px; min-height: 32px; padding: 0 6px; border: 0; border-radius: 7px; background: none; color: var(--ink-2); font-size: 14px; font-weight: 580; }
 .languages button:hover { color: var(--ink); }
 .languages button[aria-pressed='true'] { background: #323a3f; color: var(--ink); }
+
+/* Layar penuh */
+.leave { position: absolute; right: calc(var(--gutter) + env(safe-area-inset-right, 0px)); top: calc(12px + env(safe-area-inset-top, 0px)); pointer-events: auto; transition: opacity 0.35s ease; }
+.leave .button { background: rgb(14 18 20 / 0.72); }
+#app[data-clean='idle'] .leave:not(:focus-within) { opacity: 0; }
 
 /* Tombol dan kendali */
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--panel); font-weight: 560; white-space: nowrap; }

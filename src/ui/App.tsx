@@ -1,11 +1,13 @@
-import { useEffect } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { Runtime } from '../app/runtime';
+import { enterFullscreen, exitFullscreen } from '../app/fullscreen';
 import { panelRef } from '../app/panels';
-import { factsOpen, failure, loading, view, type View } from '../app/store';
+import { clean, factsOpen, failure, loading, view, type View } from '../app/store';
 import { language, setLanguage, text, tr, type Language, type Text } from '../i18n';
 import { BuilderView } from './BuilderView';
 import { Button } from './controls';
 import { FactsDialog } from './FactsDialog';
+import { ExpandIcon, ShrinkIcon } from './icons';
 import { MachineView } from './MachineView';
 import { ProblemView } from './ProblemView';
 
@@ -28,7 +30,8 @@ export function App({ runtime }: { runtime: Runtime | null }) {
   }, [current]);
   return (
     <>
-      {runtime && !progress && (
+      {runtime && !progress && clean.value && <CleanScreen />}
+      {runtime && !progress && !clean.value && (
         <>
           <header class="topbar" ref={panelRef('top')}>
             <nav class="views" aria-label={tr('Main sections', 'Bagian utama')}>
@@ -37,6 +40,7 @@ export function App({ runtime }: { runtime: Runtime | null }) {
             <div class="actions">
               <LanguageSwitch />
               <Button onClick={() => { factsOpen.value = true; }}>{tr('Facts and sources', 'Fakta dan sumber')}</Button>
+              <Button kind="icon" label={tr('Full screen (F)', 'Layar penuh (F)')} onClick={enterFullscreen}><ExpandIcon /></Button>
             </div>
           </header>
           {view.value === 'mesin' && <MachineView runtime={runtime} />}
@@ -60,6 +64,45 @@ export function App({ runtime }: { runtime: Runtime | null }) {
         )}
       </div>
     </>
+  );
+}
+
+/** Satu-satunya tombol di layar penuh. Ia menghilang saat tetikus diam supaya gambarnya bersih. */
+function CleanScreen() {
+  const [awake, setAwake] = useState(true);
+  useEffect(() => {
+    let timer = 0;
+    const wake = (): void => {
+      setAwake(true);
+      clearTimeout(timer);
+      timer = window.setTimeout(() => setAwake(false), 2200);
+    };
+    // Memutar gambar sambil menekan tetikus tidak perlu memunculkan tombolnya.
+    const move = (event: PointerEvent): void => {
+      if (event.buttons === 0) wake();
+    };
+    wake();
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', wake);
+    window.addEventListener('focusin', wake);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', wake);
+      window.removeEventListener('focusin', wake);
+    };
+  }, []);
+  useEffect(() => {
+    const { dataset } = document.querySelector<HTMLElement>('#app')!;
+    dataset.clean = awake ? 'awake' : 'idle';
+    return () => {
+      delete dataset.clean;
+    };
+  }, [awake]);
+  return (
+    <div class="leave">
+      <Button kind="icon" label={tr('Leave full screen (Esc)', 'Keluar dari layar penuh (Esc)')} onClick={exitFullscreen}><ShrinkIcon /></Button>
+    </div>
   );
 }
 

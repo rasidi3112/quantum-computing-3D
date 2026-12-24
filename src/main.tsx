@@ -2,6 +2,7 @@ import '@fontsource-variable/archivo/wdth.css';
 import './ui/styles.css';
 import { effect } from '@preact/signals';
 import { render } from 'preact';
+import { watchFullscreen } from './app/fullscreen';
 import { onPanelsChange } from './app/panels';
 import { Runtime } from './app/runtime';
 import { failure, loading } from './app/store';
@@ -27,6 +28,7 @@ try {
   const runtime = new Runtime(canvas, labels);
   render(<App runtime={runtime} />, mount);
   onPanelsChange((insets) => runtime.viewer.setInsets(insets));
+  watchFullscreen();
   await runtime.start();
   if (import.meta.env.DEV) Object.assign(window, { runtime });
 } catch (error) {
