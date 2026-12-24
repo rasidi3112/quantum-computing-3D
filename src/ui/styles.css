@@ -74,7 +74,11 @@ a:hover { text-decoration-color: var(--ink); }
 .views button { border: 0; background: none; padding: 8px 16px; border-radius: 9px; font-weight: 550; color: var(--ink-2); white-space: nowrap; }
 .views button:hover { color: var(--ink); }
 .views button[aria-current='page'] { background: var(--ink); color: #101314; }
-.topbar .button { grid-column: 3; justify-self: end; }
+.actions { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 8px; }
+.languages { display: flex; padding: 3px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line-strong); }
+.languages button { min-width: 36px; min-height: 32px; padding: 0 6px; border: 0; border-radius: 7px; background: none; color: var(--ink-2); font-size: 14px; font-weight: 580; }
+.languages button:hover { color: var(--ink); }
+.languages button[aria-pressed='true'] { background: #323a3f; color: var(--ink); }
 
 /* Tombol dan kendali */
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--panel); font-weight: 560; white-space: nowrap; }
@@ -287,7 +291,8 @@ dialog li strong, dialog p strong { color: var(--ink); font-weight: 610; }
 @media (max-width: 899px) {
   :root { --gutter: 12px; --tabs: calc(58px + env(safe-area-inset-bottom, 0px)); --sheet: 40dvh; }
   #app[data-view='rakit'] { --sheet: 27dvh; }
-  .topbar { grid-template-columns: 1fr auto; padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+  .topbar { grid-template-columns: 1fr; padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+  .actions { grid-column: 1; }
   .views { position: fixed; left: 0; right: 0; bottom: 0; border-radius: 0; border-width: 1px 0 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); height: var(--tabs); }
   .views button { flex: 1; padding: 6px 2px; font-size: 13px; }
   .panel { left: 0; right: 0; top: auto; width: auto; bottom: var(--tabs); height: var(--sheet); border-radius: 18px 18px 0 0; border-width: 1px 0 0; transition: height 0.28s ease; }
