@@ -1,6 +1,7 @@
 import { computed, signal } from '@preact/signals';
 import { Vector3 } from 'three';
 import { CircuitPlayer } from '../app/player';
+import { text, tr } from '../i18n';
 import { convergentDenominators, interpretMeasurement, powMod, shorCircuit, shorSetup, validBases, type ShorVerdict } from '../quantum/algorithms/shor';
 import { createRng } from '../quantum/rng';
 import { marginal, sampleCounts } from '../quantum/sampling';
@@ -54,10 +55,10 @@ class ShorProblem implements Controller {
       circuit: program.circuit,
       wires: [...Array.from({ length: workQubits }, (_, i) => `y${i}`), ...Array.from({ length: countQubits }, (_, i) => `x${i}`)],
       sections: [
-        { from: 0, title: 'Semua masukan sekaligus', text: `Register hitung menjadi superposisi semua x dari 0 sampai ${inputs - 1}.` },
-        { from: program.superposed, title: `Hitung ${base}ˣ mod ${modulus}`, text: 'Setiap x terikat dengan hasil fungsinya. Kolom berpindah ke baris hasil, dan polanya berulang.' },
-        { from: program.entangled, title: 'Transformasi Fourier', text: 'Interferensi menghapus x yang tidak selaras dengan periode dan menguatkan yang selaras.' },
-        { from: program.transformed, title: 'Siap diukur', text: `Tersisa puncak di sekitar kelipatan ${inputs}/r. Dari satu puncak, periode r sering sudah bisa dihitung.` },
+        { from: 0, title: text('All inputs at once', 'Semua masukan sekaligus'), text: text(`The counting register becomes a superposition of every x from 0 to ${inputs - 1}.`, `Register hitung menjadi superposisi semua x dari 0 sampai ${inputs - 1}.`) },
+        { from: program.superposed, title: text(`Compute ${base}ˣ mod ${modulus}`, `Hitung ${base}ˣ mod ${modulus}`), text: text('Each x becomes entangled with its result. Columns move to the row of that result, and the pattern repeats.', 'Setiap x terikat dengan hasil fungsinya. Kolom berpindah ke baris hasil, dan polanya berulang.') },
+        { from: program.entangled, title: text('Fourier transform', 'Transformasi Fourier'), text: text('Interference cancels the values that are out of step with the period and reinforces those that are in step.', 'Interferensi menghapus nilai yang tidak selaras dengan periode dan menguatkan yang selaras.') },
+        { from: program.transformed, title: text('Ready to measure', 'Siap diukur'), text: text(`Peaks remain near multiples of ${inputs}/r. One peak is often enough to work out the period r.`, `Tersisa puncak di sekitar kelipatan ${inputs}/r. Dari satu puncak, periode r sering sudah bisa dihitung.`) },
       ],
     });
     this.readings.value = [];
@@ -122,7 +123,7 @@ class ShorProblem implements Controller {
     }
     if (at > this.marks.superposed) {
       const values = [...new Set(this.series.value)].slice(0, 6);
-      for (const v of values) out.push({ id: `y${v}`, text: `sisa ${v}`, point: new Vector3(-FIELD.width / 2 - 0.5, 0, z(v)), tone: 'redup' });
+      for (const v of values) out.push({ id: `y${v}`, text: tr(`remainder ${v}`, `sisa ${v}`), point: new Vector3(-FIELD.width / 2 - 0.5, 0, z(v)), tone: 'redup' });
     }
     return out;
   }

@@ -1,12 +1,13 @@
 import { computed, signal } from '@preact/signals';
 import { clamp } from '../engine/math';
+import type { Text } from '../i18n';
 import { Simulation, type Circuit, type Op, type Snapshot } from '../quantum/circuit';
 
 /** Satu babak cerita di sepanjang sirkuit. */
 export interface Section {
   readonly from: number;
-  readonly title: string;
-  readonly text: string;
+  readonly title: Text;
+  readonly text: Text;
 }
 
 export interface Program {

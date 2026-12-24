@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { CircuitPlayer } from '../app/player';
+import { tr } from '../i18n';
 import { touchedQubits, type Op } from '../quantum/circuit';
 
 const NAMES: Record<string, string> = { sdg: 'S†', tdg: 'T†', sx: '√X', rx: 'Rx', ry: 'Ry', rz: 'Rz', p: 'P' };
@@ -48,7 +49,7 @@ export function CircuitView({ player }: { player: CircuitPlayer }) {
 
   return (
     <div class="circuit" ref={scroller}>
-      <svg width={width} height={height} role="img" aria-label={`Sirkuit ${n} qubit dengan ${circuit.ops.length} operasi`}>
+      <svg width={width} height={height} role="img" aria-label={tr(`Circuit with ${n} qubits and ${circuit.ops.length} operations`, `Sirkuit ${n} qubit dengan ${circuit.ops.length} operasi`)}>
         {wires.map((name, q) => (
           <g key={name}>
             {(roomy || q % 4 === 0) && <text class="name" x={left - 10} y={y(q)}>{name}</text>}
@@ -120,9 +121,9 @@ export function OpGlyph({ op, x, y, box, low, high, roomy }: GlyphProps) {
     case 'measure':
       return square(op.qubit, 'M');
     case 'oracle':
-      return wide('tandai');
+      return wide(tr('mark', 'tandai'));
     case 'diffusion':
-      return wide('cermin');
+      return wide(tr('reflect', 'cermin'));
     case 'modmul':
       return (
         <g>

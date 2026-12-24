@@ -2,6 +2,7 @@ import { computed, signal } from '@preact/signals';
 import type { Vector2 } from 'three';
 import { percent } from '../app/format';
 import { CircuitPlayer, type Section } from '../app/player';
+import { text, tr } from '../i18n';
 import { groverCircuit, optimalIterations, successProbability } from '../quantum/algorithms/grover';
 import { createRng } from '../quantum/rng';
 import { sampleCounts } from '../quantum/sampling';
@@ -35,15 +36,24 @@ class GroverProblem implements Controller {
   private rebuild(position: number): void {
     const n = this.qubits.value;
     const k = this.iterations.value;
+    const size = this.size.value;
     const sections: Section[] = [
-      { from: 0, title: 'Semua kotak tertutup', text: 'Semua qubit bernilai 0.' },
-      { from: n, title: 'Sebar rata', text: `Gerbang Hadamard memberi ${this.size.value} kotak peluang yang sama.` },
+      { from: 0, title: text('Every box is closed', 'Semua kotak tertutup'), text: text('All qubits are at 0.', 'Semua qubit bernilai 0.') },
+      { from: n, title: text('Spread evenly', 'Sebar rata'), text: text(`Hadamard gates give all ${size} boxes the same probability.`, `Gerbang Hadamard memberi ${size} kotak peluang yang sama.`) },
     ];
     for (let i = 0; i < k; i++) {
-      const chance = successProbability(this.size.value, i + 1);
+      const chance = successProbability(size, i + 1);
       sections.push(
-        { from: n + 2 * i + 1, title: `Iterasi ${i + 1}: tandai`, text: 'Orakel membalik tanda amplitudo jawaban. Peluangnya belum berubah sedikit pun.' },
-        { from: n + 2 * i + 2, title: `Iterasi ${i + 1}: cerminkan`, text: `Semua amplitudo dicerminkan terhadap rata-ratanya. Peluang jawaban menjadi ${percent(chance)}.` },
+        {
+          from: n + 2 * i + 1,
+          title: text(`Iteration ${i + 1}: mark`, `Iterasi ${i + 1}: tandai`),
+          text: text("The oracle flips the sign of the answer's amplitude. Its probability has not changed at all yet.", 'Orakel membalik tanda amplitudo jawaban. Peluangnya belum berubah sedikit pun.'),
+        },
+        {
+          from: n + 2 * i + 2,
+          title: text(`Iteration ${i + 1}: reflect`, `Iterasi ${i + 1}: cerminkan`),
+          text: () => tr(`Every amplitude is reflected about the average. The probability of the answer becomes ${percent(chance)}.`, `Semua amplitudo dicerminkan terhadap rata-ratanya. Peluang jawaban menjadi ${percent(chance)}.`),
+        },
       );
     }
     this.player.load({
@@ -115,12 +125,12 @@ class GroverProblem implements Controller {
     const target = this.target.value;
     const point = stage.field.topOf(target, state, 'amplitudo');
     point.y += 0.35;
-    const out: SceneLabel[] = [{ id: 'jawaban', text: `kotak ${target + 1}`, detail: percent(state.probability(target)), point, tone: 'emas' }];
+    const out: SceneLabel[] = [{ id: 'jawaban', text: tr(`box ${target + 1}`, `kotak ${target + 1}`), detail: percent(state.probability(target)), point, tone: 'emas' }];
     const opened = this.opened.value;
     if (opened !== null && opened !== target) {
       const other = stage.field.topOf(opened, state, 'amplitudo');
       other.y += 0.35;
-      out.push({ id: 'terbuka', text: `terbuka: kotak ${opened + 1}`, point: other });
+      out.push({ id: 'terbuka', text: tr(`opened: box ${opened + 1}`, `terbuka: kotak ${opened + 1}`), point: other });
     }
     return out;
   }

@@ -1,5 +1,6 @@
 import { signal } from '@preact/signals';
 import { Vector3, type Vector2 } from 'three';
+import { tr } from '../i18n';
 import { SurfaceCode } from '../quantum/algorithms/surfaceCode';
 import { createRng } from '../quantum/rng';
 import type { StateStage } from '../statespace/stateStage';
@@ -104,8 +105,8 @@ class Correction implements Controller {
     const top = stage.lattice.position(-0.95, (d - 1) / 2);
     const bottom = stage.lattice.position(d - 0.05, (d - 1) / 2);
     return [
-      { id: 'atas', text: 'tepi atas', point: top.add(new Vector3(0, 0.05, 0)), tone: 'redup' },
-      { id: 'bawah', text: 'tepi bawah', point: bottom.add(new Vector3(0, 0.05, 0)), tone: 'redup' },
+      { id: 'atas', text: tr('top edge', 'tepi atas'), point: top.add(new Vector3(0, 0.05, 0)), tone: 'redup' },
+      { id: 'bawah', text: tr('bottom edge', 'tepi bawah'), point: bottom.add(new Vector3(0, 0.05, 0)), tone: 'redup' },
     ];
   }
 }

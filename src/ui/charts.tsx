@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { tr } from '../i18n';
 
 export interface Series {
   readonly name: string;
@@ -47,7 +48,7 @@ export function LineChart({ title, summary, series, x, y, marker, reference, hei
     <figure class="chart">
       <div class="head">
         <h3>{title}</h3>
-        <button type="button" class="link" onClick={() => setTable(!table)}>{table ? 'Lihat grafik' : 'Lihat angka'}</button>
+        <button type="button" class="link" onClick={() => setTable(!table)}>{table ? tr('Show chart', 'Lihat grafik') : tr('Show numbers', 'Lihat angka')}</button>
       </div>
       {series.length > 1 && (
         <div class="legend">

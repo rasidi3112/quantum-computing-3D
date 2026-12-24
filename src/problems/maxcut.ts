@@ -1,5 +1,7 @@
 import { computed, signal } from '@preact/signals';
 import { Vector3 } from 'three';
+import { decimal } from '../app/format';
+import { text, tr, type Text } from '../i18n';
 import { bestCut, CutExpectation, cutSize, qaoaCircuit, type Graph } from '../quantum/algorithms/maxcut';
 import { run } from '../quantum/circuit';
 import { createRng } from '../quantum/rng';
@@ -10,7 +12,7 @@ import { compute } from '../workers/client';
 import type { Controller, SceneLabel } from './types';
 
 export interface GraphPreset {
-  readonly name: string;
+  readonly name: Text;
   readonly graph: Graph;
   /** Koordinat 0..1 untuk gambar jaringan. */
   readonly layout: readonly (readonly [number, number])[];
@@ -18,17 +20,17 @@ export interface GraphPreset {
 
 export const GRAPHS: readonly GraphPreset[] = [
   {
-    name: 'Prisma',
+    name: text('Prism', 'Prisma'),
     graph: { nodes: 6, edges: [[0, 1], [1, 2], [2, 0], [3, 4], [4, 5], [5, 3], [0, 3], [1, 4], [2, 5]] },
     layout: [[0.5, 0.06], [0.95, 0.88], [0.05, 0.88], [0.5, 0.4], [0.68, 0.7], [0.32, 0.7]],
   },
   {
-    name: 'Cincin',
+    name: text('Ring', 'Cincin'),
     graph: { nodes: 6, edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]] },
     layout: Array.from({ length: 6 }, (_, i) => [0.5 + 0.44 * Math.sin((i * Math.PI) / 3), 0.5 - 0.44 * Math.cos((i * Math.PI) / 3)] as const),
   },
   {
-    name: 'Rumah',
+    name: text('House', 'Rumah'),
     graph: { nodes: 7, edges: [[0, 1], [0, 2], [1, 2], [1, 3], [2, 4], [3, 4], [3, 5], [4, 6], [5, 6], [1, 4]] },
     layout: [[0.5, 0.04], [0.2, 0.32], [0.8, 0.32], [0.2, 0.64], [0.8, 0.64], [0.2, 0.95], [0.8, 0.95]],
   },
@@ -175,10 +177,10 @@ class MaxCut implements Controller {
     const { width, depth } = LANDSCAPE_SIZE;
     const last = this.points[this.points.length - 1];
     const out: SceneLabel[] = [
-      { id: 'gamma', text: 'sudut γ', point: new Vector3(0, 0, depth / 2 + 0.5), tone: 'redup' },
-      { id: 'beta', text: 'sudut β', point: new Vector3(width / 2 + 0.55, 0, 0), tone: 'redup' },
+      { id: 'gamma', text: tr('angle γ', 'sudut γ'), point: new Vector3(0, 0, depth / 2 + 0.5), tone: 'redup' },
+      { id: 'beta', text: tr('angle β', 'sudut β'), point: new Vector3(width / 2 + 0.55, 0, 0), tone: 'redup' },
     ];
-    if (last) out.push({ id: 'posisi', text: `${this.current.value.toFixed(2).replace('.', ',')} sisi`, detail: 'rata-rata terpotong', point: last.clone().add(new Vector3(0, 0.55, 0)), tone: 'emas' });
+    if (last) out.push({ id: 'posisi', text: tr(`${decimal(this.current.value, 2)} lines`, `${decimal(this.current.value, 2)} garis`), detail: tr('cut on average', 'rata-rata terpotong'), point: last.clone().add(new Vector3(0, 0.55, 0)), tone: 'emas' });
     return out;
   }
 }

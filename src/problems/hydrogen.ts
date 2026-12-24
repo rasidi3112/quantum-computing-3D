@@ -1,5 +1,6 @@
 import { computed, signal } from '@preact/signals';
 import { Vector3 } from 'three';
+import { decimal } from '../app/format';
 import { electronDensity, energyExpectation, hydrogenAnsatz, hydrogenModel, pauliTerms } from '../quantum/algorithms/hydrogen';
 import { run } from '../quantum/circuit';
 import type { StateStage } from '../statespace/stateStage';
@@ -92,7 +93,7 @@ class Hydrogen implements Controller {
     return [
       { id: 'inti1', text: 'proton', point: left.clone().add(new Vector3(0, 0.42, 0)), tone: 'redup' },
       { id: 'inti2', text: 'proton', point: right.clone().add(new Vector3(0, 0.42, 0)), tone: 'redup' },
-      { id: 'jarak', text: `${this.bond.value.toFixed(3).replace('.', ',')} Å`, point: left.lerp(right, 0.5).add(new Vector3(0, -0.5, 0)), tone: 'emas' },
+      { id: 'jarak', text: `${decimal(this.bond.value, 3)} Å`, point: left.lerp(right, 0.5).add(new Vector3(0, -0.5, 0)), tone: 'emas' },
     ];
   }
 }

@@ -1,6 +1,7 @@
 import { computed, signal } from '@preact/signals';
 import { Vector3 } from 'three';
 import { CircuitPlayer } from '../app/player';
+import { text, type Text } from '../i18n';
 import { gate, type Circuit, type Op } from '../quantum/circuit';
 import type { GateName } from '../quantum/gates';
 import { createRng } from '../quantum/rng';
@@ -33,34 +34,39 @@ export interface Draft {
 export const MAX_QUBITS = 6;
 export const COLUMNS = 22;
 
-export const TEMPLATES: Readonly<Record<string, Draft>> = {
-  Bell: { qubits: 2, gates: [{ id: 1, tool: 'h', column: 0, a: 0 }, { id: 2, tool: 'cx', column: 1, a: 0, b: 1 }] },
-  GHZ: {
-    qubits: 4,
-    gates: [
-      { id: 1, tool: 'h', column: 0, a: 0 }, { id: 2, tool: 'cx', column: 1, a: 0, b: 1 },
-      { id: 3, tool: 'cx', column: 2, a: 1, b: 2 }, { id: 4, tool: 'cx', column: 3, a: 2, b: 3 },
-    ],
-  },
-  // Rahasia 101: dua CNOT menuju qubit bantu menandai bit yang bernilai 1.
-  'Bernstein-Vazirani': {
-    qubits: 4,
-    gates: [
-      { id: 1, tool: 'x', column: 0, a: 3 },
-      ...[0, 1, 2, 3].map((q) => ({ id: 2 + q, tool: 'h' as const, column: 1, a: q })),
-      { id: 6, tool: 'cx', column: 2, a: 0, b: 3 }, { id: 7, tool: 'cx', column: 3, a: 2, b: 3 },
-      ...[0, 1, 2].map((q) => ({ id: 8 + q, tool: 'h' as const, column: 4, a: q })),
-    ],
-  },
-  // Fase menanjak pi, pi/2, pi/4 pada tiap qubit: hasil transformasi Fourier dari bilangan 1.
-  'Gelombang fase': {
-    qubits: 3,
-    gates: [
-      ...[0, 1, 2].map((q) => ({ id: 1 + q, tool: 'h' as const, column: 0, a: q })),
-      { id: 4, tool: 'p', column: 1, a: 0, angle: Math.PI / 4 }, { id: 5, tool: 'p', column: 1, a: 1, angle: Math.PI / 2 }, { id: 6, tool: 'p', column: 1, a: 2, angle: Math.PI },
-    ],
-  },
+const BELL: Draft = { qubits: 2, gates: [{ id: 1, tool: 'h', column: 0, a: 0 }, { id: 2, tool: 'cx', column: 1, a: 0, b: 1 }] };
+const GHZ: Draft = {
+  qubits: 4,
+  gates: [
+    { id: 1, tool: 'h', column: 0, a: 0 }, { id: 2, tool: 'cx', column: 1, a: 0, b: 1 },
+    { id: 3, tool: 'cx', column: 2, a: 1, b: 2 }, { id: 4, tool: 'cx', column: 3, a: 2, b: 3 },
+  ],
 };
+// Rahasia 101: dua CNOT menuju qubit bantu menandai bit yang bernilai 1.
+const BERNSTEIN_VAZIRANI: Draft = {
+  qubits: 4,
+  gates: [
+    { id: 1, tool: 'x', column: 0, a: 3 },
+    ...[0, 1, 2, 3].map((q) => ({ id: 2 + q, tool: 'h' as const, column: 1, a: q })),
+    { id: 6, tool: 'cx', column: 2, a: 0, b: 3 }, { id: 7, tool: 'cx', column: 3, a: 2, b: 3 },
+    ...[0, 1, 2].map((q) => ({ id: 8 + q, tool: 'h' as const, column: 4, a: q })),
+  ],
+};
+// Fase menanjak pi, pi/2, pi/4 pada tiap qubit: hasil transformasi Fourier dari bilangan 1.
+const PHASE_WAVE: Draft = {
+  qubits: 3,
+  gates: [
+    ...[0, 1, 2].map((q) => ({ id: 1 + q, tool: 'h' as const, column: 0, a: q })),
+    { id: 4, tool: 'p', column: 1, a: 0, angle: Math.PI / 4 }, { id: 5, tool: 'p', column: 1, a: 1, angle: Math.PI / 2 }, { id: 6, tool: 'p', column: 1, a: 2, angle: Math.PI },
+  ],
+};
+
+export const TEMPLATES: readonly { readonly name: Text; readonly draft: Draft }[] = [
+  { name: text('Bell', 'Bell'), draft: BELL },
+  { name: text('GHZ', 'GHZ'), draft: GHZ },
+  { name: text('Bernstein-Vazirani', 'Bernstein-Vazirani'), draft: BERNSTEIN_VAZIRANI },
+  { name: text('Phase wave', 'Gelombang fase'), draft: PHASE_WAVE },
+];
 
 export function occupied(placed: Placed): number[] {
   if (placed.b === undefined) return [placed.a];
@@ -83,7 +89,7 @@ function toOp(p: Placed): Op {
 
 class Builder implements Controller {
   readonly player = new CircuitPlayer();
-  readonly draft = signal<Draft>(TEMPLATES.GHZ);
+  readonly draft = signal<Draft>(GHZ);
   readonly counts = signal<readonly number[]>([]);
   readonly errorRate = signal(0);
   readonly measuring = signal(false);
