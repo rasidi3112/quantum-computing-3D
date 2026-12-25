@@ -4,9 +4,11 @@
 
 **Zoom 400 million times closer, from the lab down to the atoms inside a qubit.<br>Then solve six quantum problems, computed live in your browser.**
 
-<a href="https://cdn.jsdelivr.net/gh/rasidi3112/quantum-computing-3D@main/docs/media/demo.mp4"><img src="docs/media/demo.webp" width="860" alt="One continuous zoom from the lab, through the golden dilution fridge, the 16-qubit chip, a single qubit and its Josephson junction, down to the atoms. Then Grover search, Shor factoring, a hydrogen molecule and error correction."></a>
+**[▶ Try it live in your browser](https://rasidi3112.github.io/quantum-computing-3D/)**
 
-**[▶ Watch in full quality](https://cdn.jsdelivr.net/gh/rasidi3112/quantum-computing-3D@main/docs/media/demo.mp4)**
+<a href="https://rasidi3112.github.io/quantum-computing-3D/"><img src="docs/media/demo.webp" width="860" alt="One continuous zoom from the lab, through the golden dilution fridge, the 16-qubit chip, a single qubit and its Josephson junction, down to the atoms. Then Grover search, Shor factoring, a hydrogen molecule and error correction."></a>
+
+[Watch the video in full quality](https://rasidi3112.github.io/quantum-computing-3D/demo.mp4)
 
 ![3D with Three.js](https://img.shields.io/badge/3D-Three.js-c98a1f)
 ![Simulates up to 15 qubits](https://img.shields.io/badge/simulates-up%20to%2015%20qubits-3f78c4)
